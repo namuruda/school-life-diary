@@ -176,11 +176,11 @@ class _ZHfriendTile extends State<ZHfriendTile> {
                 if(place1 != place2)...[
                   Expanded(
                     flex: 3,
-                    child: Text(place1,textAlign: TextAlign.center, style: tsAM,),
+                    child: Text(place1,textAlign: TextAlign.center, style: tsAM,softWrap: false,),
                   ),
                   Expanded(
                     flex: 3,
-                    child: Text(place2,textAlign: TextAlign.center, style: tsPM,),
+                    child: Text(place2,textAlign: TextAlign.center, style: tsPM,softWrap: false,),
                   ),
                 ],
                 if(place1 == place2)

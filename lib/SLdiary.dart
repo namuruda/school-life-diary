@@ -8,6 +8,7 @@ import 'package:school_life_diary/classfile/ZHplayer.dart';
 import 'package:school_life_diary/SLscheduler.dart';
 import 'package:school_life_diary/EditPage.dart';
 import 'dart:io';
+import 'dart:ui';
 import 'dart:convert';
 import 'palette/Palette.dart';
 
@@ -44,6 +45,7 @@ class _SLdiaryState extends State<SLdiary> with WidgetsBindingObserver{
   late ZHPlayer zhp;
   List<SLWidget> contentList = [];
   bool isChoosemode = false;
+  late final AppLifecycleListener _listener;
 
 
   //saveTiletoPlayer() : mytile -> Player
@@ -72,6 +74,12 @@ class _SLdiaryState extends State<SLdiary> with WidgetsBindingObserver{
     //Player -> MyTile
     makeTileFromPlayer();
     WidgetsBinding.instance.addObserver(this);
+    _listener = AppLifecycleListener(
+      onExitRequested: ()async{
+        widget.file.writeAsStringSync(zhp.toJson());
+        return AppExitResponse.exit;
+      }
+    );
 
     super.initState();
   }
@@ -79,9 +87,11 @@ class _SLdiaryState extends State<SLdiary> with WidgetsBindingObserver{
   // 강종시 데이터 저장
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    debugPrint('didChangeAppLifecycleState');
     switch(state){
       case AppLifecycleState.paused:
       case AppLifecycleState.detached:
+      case AppLifecycleState.inactive:
         //savePlayerFromTile();
         widget.file.writeAsStringSync(zhp.toJson());
         break;
@@ -278,6 +288,7 @@ class _SLdiaryState extends State<SLdiary> with WidgetsBindingObserver{
     //savePlayerFromTile();
     widget.file.writeAsStringSync(zhp.toJson());
     WidgetsBinding.instance.removeObserver(this);
+    _listener.dispose();
     contentList.clear();
     super.dispose();
   }

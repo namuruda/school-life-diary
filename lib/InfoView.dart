@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'palette/Palette.dart';
 
 class InfoView extends StatelessWidget {
-  InfoView(this.name);
+  InfoView(this.name, {super.key});
   final String name;
-  String text = '';
+  late final String text;
 
   Future<bool> loadFile(BuildContext context) async{
-    text = await DefaultAssetBundle.of(context).loadString("raw/info/$name");
+    text = await DefaultAssetBundle.of(context).loadString("raw/info/$name.txt");
     return true;
   }
 

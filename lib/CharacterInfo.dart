@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'palette/Palette.dart';
 import 'dart:io';
@@ -5,30 +7,49 @@ import 'dart:io';
 import 'package:school_life_diary/InfoView.dart';
 
 class CharacterInfo extends StatelessWidget {
-  Directory dir = Directory('raw/info');
-  late List<String> li = dir.listSync().map((e) => e.path.split('\\').last).toList();
+  CharacterInfo({super.key});
+
+  late Map<String,dynamic> infolist;
+
+  Future<bool> loadFile(BuildContext context) async{
+    infolist = jsonDecode(await DefaultAssetBundle.of(context).loadString("raw/info_list.json"));
+    return true;
+  }
 
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       backgroundColor: Palette.memobody,
       appBar: AppBar(
-        title: Text('정보 보기'),
+        title: const Text('정보 보기'),
         foregroundColor: Colors.white,
         backgroundColor: Colors.green,
       ),
-      body: ListView.builder(
-        itemCount: li.length,
-        itemBuilder: (context,index){
-          return ListTile(
-            title: Text(li[index].split('.')[0]),
-            onTap: (){
-              Navigator.push(context, MaterialPageRoute(builder: (c)=>InfoView(li[index])));
-            },
-          );
-        },
+      body: SizedBox(
+        width: MediaQuery.of(context).size.width,
+        child: FutureBuilder<bool>(
+          future: loadFile(context),
+          builder: (BuildContext ctx, AsyncSnapshot<bool> snapshot){
+            if(!(snapshot.hasData))
+            {return Center(child: Image.asset('assets/chuchu.png'),);}
+            else
+            {
+              List<dynamic> li = infolist['file_names'];
+              int fileNum = infolist['file_num'];
+              return ListView.builder(
+              itemCount: fileNum,
+              itemBuilder: (context,index){
+                return ListTile(
+                  title: Text(li[index]),
+                  onTap: (){
+                    Navigator.push(context, MaterialPageRoute(builder: (c)=>InfoView(li[index])));
+                  },
+                );
+              },
+            );}
+          },
+        ),
       ),
     );
   }
